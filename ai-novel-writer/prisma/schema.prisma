@@ -1,0 +1,36 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Project {
+  id        Int       @id @default(autoincrement())
+  title     String
+  content   String
+  chapters  Chapter[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Chapter {
+  id         Int    @id @default(autoincrement())
+  title      String
+  orderIndex Int
+  content    String
+  projectId  Int    @map("project_id")
+  parentId   Int?   @map("parent_id")
+
+  // 关系定义
+  project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent   Chapter?  @relation("ChapterTree", fields: [parentId], references: [id])
+  children Chapter[] @relation("ChapterTree")
+
+  // 时间戳字段
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
